@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Register — FixLocal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <a href="/" class="logo">FixLocal</a>
+        <div class="nav-links">
+            <a href="/">Browse Services</a>
+            <a href="/customer">My Bookings</a>
+            <a href="/provider">Provider Dashboard</a>
+            <a href="/login" class="demo-pill">Login / Demo Switch</a>
+        </div>
+    </nav>
+
+    <div class="auth-wrapper">
+        <div class="tab-row">
+            <button type="button" class="tab-btn active" id="loginTab" onclick="switchAuth('login')">Login</button>
+            <button type="button" class="tab-btn" id="registerTab" onclick="switchAuth('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm" action="/login" method="POST">
+            <div class="form-group">
+                <label>Email or Phone</label>
+                <input type="text" name="email" placeholder="e.g., anjali@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Login</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" action="/register" method="POST" style="display: none;">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Your full name" required>
+            </div>
+            <div class="form-group">
+                <label>Email or Phone</label>
+                <input type="text" name="email" placeholder="Email or 10-digit phone" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create password" required>
+            </div>
+            <div class="form-group">
+                <label>I want to join as a:</label>
+                <select name="role" id="roleSelect" onchange="toggleProviderFields()">
+                    <option value="customer">Customer (Book Services)</option>
+                    <option value="provider">Service Provider (Offer Services)</option>
+                </select>
+            </div>
+
+            <div id="providerFields" style="display: none;">
+                <div class="form-group">
+                    <label>Primary Service Category</label>
+                    <select name="category">
+                        <option value="Electrician">Electrician</option>
+                        <option value="Plumber">Plumber</option>
+                        <option value="Mechanic">Mechanic</option>
+                        <option value="Tutor">Tutor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Service Location / City</label>
+                    <input type="text" name="location" placeholder="e.g., Thodupuzha, Kochi">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%;">Create Account</button>
+        </form>
+
+        <!-- Hackathon Judge Demo Quick-Switch -->
+        <div class="demo-box">
+            <p style="font-size: 0.85rem; color: #64748b; font-weight: 600;">⚡ Quick Demo Access (No Password Needed)</p>
+            <div class="demo-btn-group">
+                <a href="customer_dash.html" class="btn-outline">Demo as Customer</a>
+                <a href="provider_dash.html" class="btn-outline">Demo as Provider</a>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

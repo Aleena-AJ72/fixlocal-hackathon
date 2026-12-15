@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings — FixLocal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">FixLocal</a>
+        <div class="nav-links">
+            <a href="index.html">Browse Services</a>
+            <a href="customer.html">My Bookings</a>
+            <a href="provider.html">Provider Dashboard</a>
+            <a href="login.html" class="demo-pill">Logged in: Anjali (Customer)</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="section-header">
+            <h2>My Booking Requests</h2>
+            <a href="index.html" class="btn-primary" style="text-decoration: none;">+ Book New Service</a>
+        </div>
+
+        <!-- Sample Booking 1: Accepted -->
+        <div class="booking-item">
+            <div class="booking-top">
+                <div>
+                    <strong>Home Wiring & Inverter Repair</strong>
+                    <span class="urgent-tag">URGENT</span>
+                </div>
+                <span class="status-badge status-accepted">Accepted</span>
+            </div>
+            <p class="provider-meta">Provider: <strong>Raju Krishnan</strong> (Phone: 98470-11223) • Scheduled: <strong>2026-12-16 | Morning (9 AM - 12 PM)</strong></p>
+            <p class="card-desc" style="margin-bottom: 0;">Issue: Main hall inverter tripping whenever kitchen lights are turned on.</p>
+        </div>
+
+        <!-- Sample Booking 2: Pending -->
+        <div class="booking-item">
+            <div class="booking-top">
+                <div>
+                    <strong>Leakage Fix & Bathroom Fittings</strong>
+                </div>
+                <span class="status-badge status-pending">Pending Approval</span>
+            </div>
+            <p class="provider-meta">Provider: <strong>Suresh Menon</strong> • Requested for: <strong>2026-12-18 | Evening (4 PM - 7 PM)</strong></p>
+            <p class="card-desc" style="margin-bottom: 0;">Issue: Kitchen sink tap is dripping continuously and needs washer or tap replacement.</p>
+        </div>
+
+        <!-- Sample Booking 3: Completed (With Optional Rating & Review Form) -->
+        <div class="booking-item">
+            <div class="booking-top">
+                <div>
+                    <strong>Class 10 & Plus Two Maths / Physics Tutor</strong>
+                </div>
+                <span class="status-badge status-completed">Completed</span>
+            </div>
+            <p class="provider-meta">Provider: <strong>Meera Nair</strong> • Completed on: <strong>2026-12-10</strong></p>
+            <p class="card-desc" style="margin-bottom: 0;">Session: 2-hour revision class on Electrostatics and Integration.</p>
+
+            <form class="review-box" action="/review" method="POST">
+                <input type="hidden" name="booking_id" value="3">
+                <select name="rating" required>
+                    <option value="5">★★★★★ (5/5)</option>
+                    <option value="4">★★★★☆ (4/5)</option>
+                    <option value="3">★★★☆☆ (3/5)</option>
+                    <option value="2">★★☆☆☆ (2/5)</option>
+                    <option value="1">★☆☆☆☆ (1/5)</option>
+                </select>
+                <input type="text" name="comment" placeholder="Write a quick review about the service..." required>
+                <button type="submit" class="btn-primary">Submit Review</button>
+            </form>
+        </div>
+    </main>
+
+</body>
+</html>
