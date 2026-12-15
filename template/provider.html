@@ -4,113 +4,123 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Provider Dashboard — FixLocal</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
     <nav class="navbar">
-        <a href="index.html" class="logo">FixLocal</a>
+        <a href="/" class="logo">FixLocal</a>
         <div class="nav-links">
-            <a href="index.html">Browse Services</a>
-            <a href="customer.html">My Bookings</a>
-            <a href="provider.html">Provider Dashboard</a>
-            <a href="login.html" class="demo-pill">Logged in: Raju Krishnan (Provider)</a>
+            <a href="/">Browse Services</a>
+            <a href="/customer">My Bookings</a>
+            <a href="/provider" class="active">Provider Dashboard</a>
+            <a href="/login" class="demo-pill">Login / Demo Switch</a>
         </div>
     </nav>
 
     <main class="container">
         <div class="section-header">
-            <h2>Provider Workspace</h2>
-            <span style="color: #15803d; font-weight: 600;">✓ Verified Pro • 19 Completed Jobs</span>
+            <h2>Provider Dashboard</h2>
+            <span>Logged in as: <strong>{{ session.get('user_name', 'Raju Krishnan') }}</strong></span>
         </div>
 
-        <div class="dash-grid">
-            <!-- Left Panel: Create New Service Listing -->
-            <section class="panel">
-                <h3>+ Add New Service Listing</h3>
-                <form action="/add-service" method="POST">
-                    <div class="form-group">
-                        <label>Service Title</label>
-                        <input type="text" name="title" placeholder="e.g., AC Servicing & Gas Refill" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Category</label>
-                        <select name="category" required>
-                            <option value="Electrician">Electrician</option>
-                            <option value="Plumber">Plumber</option>
-                            <option value="Mechanic">Mechanic</option>
-                            <option value="Tutor">Tutor</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Service Location</label>
-                        <input type="text" name="location" placeholder="e.g., Thodupuzha" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Base Rate (₹)</label>
-                        <input type="number" name="price" placeholder="e.g., 300" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Description</label>
-                        <textarea name="description" rows="3" placeholder="Describe what is included in this service..." required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn-primary" style="width: 100%;">Publish Service</button>
-                </form>
-            </section>
-
-            <!-- Right Panel: Manage Incoming Bookings -->
-            <section class="panel">
-                <h3>Incoming Booking Requests</h3>
-
-                <!-- Request 1: Pending + Urgent -->
-                <div class="booking-item urgent">
-                    <div class="booking-top">
-                        <div>
-                            <strong>Home Wiring & Inverter Repair</strong>
-                            <span class="urgent-tag">URGENT</span>
+        <div class="dashboard-grid">
+            <!-- Left Column: Incoming Booking Requests -->
+            <div>
+                <h3 style="margin-bottom: 1rem;">Incoming Booking Requests ({{ requests|length }})</h3>
+                <div class="booking-list">
+                    {% for req in requests %}
+                    <div class="booking-item {% if req.is_urgent %}urgent{% endif %}">
+                        <div class="booking-top">
+                            <div>
+                                <strong>{{ req.service_title }}</strong> (Customer: {{ req.customer_name }})
+                                {% if req.is_urgent %}<span class="urgent-tag">URGENT</span>{% endif %}
+                            </div>
+                            <span class="status-badge status-{{ req.status.lower() }}">{{ req.status }}</span>
                         </div>
-                        <span class="status-badge status-pending">Pending</span>
-                    </div>
-                    <p class="provider-meta">Customer: <strong>Anjali Thomas</strong> • Date: <strong>2026-12-16 (Morning)</strong></p>
-                    <p class="provider-meta">Address: <strong>Near Private Bus Stand, House No. 12, Thodupuzha</strong></p>
-                    <p class="card-desc">Issue: Main hall inverter tripping whenever kitchen lights are turned on.</p>
+                        <p>📅 {{ req.booking_date }} | ⏰ {{ req.time_slot }}</p>
+                        <p>📍 {{ req.address }} {% if req.notes %}• Issue: {{ req.notes }}{% endif %}</p>
 
-                    <div class="action-row">
-                        <form action="/update-booking/1/Accepted" method="POST">
-                            <button type="submit" class="btn-accept">Accept Request</button>
-                        </form>
-                        <form action="/update-booking/1/Rejected" method="POST">
-                            <button type="submit" class="btn-reject">Reject</button>
-                        </form>
+                        {% if req.status == 'Pending' %}
+                        <div class="action-row">
+                            <form action="/booking/{{ req.id }}/status" method="POST">
+                                <input type="hidden" name="status" value="Accepted">
+                                <button type="submit" class="btn-accept">Accept Request</button>
+                            </form>
+                            <form action="/booking/{{ req.id }}/status" method="POST">
+                                <input type="hidden" name="status" value="Rejected">
+                                <button type="submit" class="btn-reject">Reject</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'Accepted' %}
+                        <div class="action-row">
+                            <form action="/booking/{{ req.id }}/status" method="POST">
+                                <input type="hidden" name="status" value="Completed">
+                                <button type="submit" class="btn-complete">Mark as Completed</button>
+                            </form>
+                        </div>
+                        {% endif %}
                     </div>
+                    {% else %}
+                    <div class="card">
+                        <p>No booking requests yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Right Column: Add New Service & Listed Services -->
+            <div>
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3 style="margin-bottom: 1rem;">+ Add a New Service</h3>
+                    <form action="/provider/add_service" method="POST">
+                        <div class="form-group">
+                            <label>Service Title</label>
+                            <input type="text" name="title" placeholder="e.g., AC Servicing & Gas Refill" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select name="category" required>
+                                <option value="Electrician">Electrician</option>
+                                <option value="Plumber">Plumber</option>
+                                <option value="Mechanic">Mechanic</option>
+                                <option value="Tutor">Tutor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Location</label>
+                            <select name="location" required>
+                                <option value="Thodupuzha">Thodupuzha</option>
+                                <option value="Kochi">Kochi</option>
+                                <option value="Muvattupuzha">Muvattupuzha</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Starting Price (₹)</label>
+                            <input type="number" name="price" placeholder="350" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="2" placeholder="Describe what is included..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary full-width">Publish Service</button>
+                    </form>
                 </div>
 
-                <!-- Request 2: Already Accepted -> Ready to Mark Completed -->
-                <div class="booking-item">
-                    <div class="booking-top">
-                        <div>
-                            <strong>Ceiling Fan & Switchboard Installation</strong>
-                        </div>
-                        <span class="status-badge status-accepted">Accepted</span>
+                <h3 style="margin-bottom: 0.8rem;">Your Listed Services ({{ services|length }})</h3>
+                {% for s in services %}
+                <div class="card" style="margin-bottom: 0.8rem;">
+                    <div class="card-top">
+                        <span class="badge-category">{{ s.category }}</span>
+                        <strong>₹{{ s.price }}</strong>
                     </div>
-                    <p class="provider-meta">Customer: <strong>Rahul Nair</strong> • Date: <strong>2026-12-15 (Evening)</strong></p>
-                    <p class="provider-meta">Address: <strong>Muttom Junction, Flat 4B</strong></p>
-                    <p class="card-desc">Issue: Need 2 new ceiling fans mounted and regulator switches replaced.</p>
-
-                    <div class="action-row">
-                        <form action="/update-booking/2/Completed" method="POST">
-                            <button type="submit" class="btn-complete">Mark as Completed</button>
-                        </form>
-                    </div>
+                    <h4>{{ s.title }}</h4>
+                    <p class="provider-meta">{{ s.location }}</p>
                 </div>
-            </section>
+                {% endfor %}
+            </div>
         </div>
     </main>
-    <script src="script.js"></script>
+
 </body>
 </html>
